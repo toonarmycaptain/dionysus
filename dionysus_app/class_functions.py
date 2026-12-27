@@ -151,16 +151,21 @@ def create_chart_with_new_class(new_class: NewClass) -> None:
         new_chart(new_class)
 
 
-def select_classlist() -> Any:
+def select_classlist() -> Any | None:
     """
-    Prompt user to select a class from list, return selected Class.
+    Prompt user to select a class from list, return selected class ID.
 
     Display list of existent classes from class_registry and allow
-    user to select one, returning the name of the selected class.
+    user to select one, returning its ID. If no classes exist, inform the
+    user and return None instead of prompting for an impossible selection.
 
-    :return: Any - the type ClassIdentifier.id is for backend database.
+    :return: ClassIdentifier.id (backend-specific), or None if no classes exist.
     """
     class_options = create_class_list_dict()
+    if not class_options:
+        print("No classes exist. Please create a classlist first.")
+        return None
+
     display_class_selection_menu(class_options)
 
     selected_class = take_class_selection(class_options)
