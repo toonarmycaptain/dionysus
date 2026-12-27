@@ -54,7 +54,9 @@ def new_chart(loaded_class: Class | None = None) -> None:
     :return: None
     """
     if not loaded_class:
-        class_id = select_classlist()  # TODO: warn for empty classlist
+        class_id = select_classlist()
+        if class_id is None:
+            return
         loaded_class = definitions.DATABASE.load_class(class_id)
 
     (chart_name, chart_default_filename, student_scores, chart_params) = assemble_chart_data(
