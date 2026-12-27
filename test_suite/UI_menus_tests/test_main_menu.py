@@ -2,6 +2,8 @@ from unittest.mock import patch
 
 import pytest
 
+import definitions
+from dionysus_app.persistence.databases.sqlite import SQLiteDatabase
 from dionysus_app.UI_menus import main_menu
 from dionysus_app.UI_menus.main_menu import (
     main_menu_options,
@@ -146,6 +148,21 @@ class TestTakeMainMenuInput:
 
 
 class TestRunMainMenu:
+    def test_create_chart_with_no_classes_returns_to_menu(self, monkeypatch, tmp_path, capsys):
+        """A new chart cannot be started with an empty class registry."""
+        database = SQLiteDatabase(database_path=tmp_path / "empty.sqlite")
+        try:
+            monkeypatch.setattr(definitions, "DATABASE", database)
+            with patch("builtins.input", side_effect=["3", "q"]) as mocked_input:
+                assert run_main_menu() is None
+
+            assert mocked_input.call_count == 2
+            output = capsys.readouterr().out
+            assert "No classes exist. Please create a classlist first." in output
+            assert output.count("Dionysus - Main menu") == 2
+        finally:
+            database.close()
+
     def test_run_main_menu(self, monkeypatch):
         called = {"main_menu_options_mock": False, "welcome_blurb_mock": False}
 
