@@ -289,10 +289,15 @@ class TestTakeStudentSelection:
 
 
 class TestSelectAvatarFileDialogue:
-    def test_select_avatar_file_dialogue(self, monkeypatch):
-        test_avatar_path = Path("C:\\how_not_to_be_seen.avatar_can_be_seen")
-
-        test_dialogue_box_title = "Select .png format avatar:"
+    @pytest.mark.parametrize(
+        "test_avatar_path, feedback",
+        [
+            (Path("photos") / "fox.png", "Selected avatar: fox.png"),
+            (None, "No avatar selected. The default avatar will be used."),
+        ],
+    )
+    def test_select_avatar_file_dialogue(self, monkeypatch, capsys, test_avatar_path, feedback):
+        test_dialogue_box_title = "Select a PNG avatar or cancel to use the default"
         test_filetypes = [(".png files", "*.png"), ("all files", "*.*")]
         test_start_dir = ".."  # start at parent to app directory.
 
@@ -312,3 +317,4 @@ class TestSelectAvatarFileDialogue:
         monkeypatch.setattr(class_functions_UI, "select_file_dialogue", mocked_select_file_dialogue)
 
         assert select_avatar_file_dialogue() == test_avatar_path
+        assert capsys.readouterr().out.strip() == feedback

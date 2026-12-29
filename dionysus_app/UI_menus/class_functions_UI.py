@@ -206,8 +206,13 @@ def select_avatar_file_dialogue() -> Path | None:
 
     :return: Path or None
     """
-    dialogue_box_title = "Select .png format avatar:"
+    dialogue_box_title = "Select a PNG avatar or cancel to use the default"
     filetypes = [(".png files", "*.png"), ("all files", "*.*")]
     start_dir = ".."  # start at parent to app directory.
 
-    return select_file_dialogue(dialogue_box_title, filetypes, start_dir)
+    avatar_path = select_file_dialogue(dialogue_box_title, filetypes, start_dir)
+    if avatar_path is None:
+        print("No avatar selected. The default avatar will be used.")
+    else:
+        print(f"Selected avatar: {avatar_path.name}")
+    return avatar_path
